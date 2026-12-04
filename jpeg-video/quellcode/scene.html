@@ -3,7 +3,8 @@
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
 const W = 1080, H = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const INK = '#2b2131', OFF = 0.35, DUR = 64.0;
+const INK = '#2b2131', OFF = 0.2; let DUR = 72.0;
+let VN = 0, TG = 0, ANCH = [], HOOK_END = 6.8, VEND = 69.5;
 let V = 0;           // voice time (seconds), global time = V + OFF
 let CAPS = [];       // [text, start]
 let SEEN = null;     // label pop recording in events mode
@@ -42,7 +43,7 @@ function txt(s, x, y, size, col, o = {}) {
 // pop-in label (world space). Appears at tA, optional tOut.
 function label(s, x, y, size, col, tA, o = {}) {
   const a = V - tA; if (a < 0) return;
-  if (SEEN && !SEEN.has(s + '@' + tA)) SEEN.set(s + '@' + tA, tA);
+  if (SEEN && !SEEN.has(s + '@' + tA)) SEEN.set(s + '@' + tA, TG);
   let k = backOut(clamp(a / 0.32, 0, 1));
   let al = 1;
   if (o.tOut !== undefined) { const b = V - o.tOut; if (b > 0) { al = 1 - clamp(b / 0.2, 0, 1); k *= lerp(1, 0.7, clamp(b / 0.2, 0, 1)); } if (al <= 0) return; }
@@ -55,14 +56,14 @@ function label(s, x, y, size, col, tA, o = {}) {
   ctx.restore();
 }
 function iconX(x, y, s, tA, tOut) {
-  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('X@' + tA)) SEEN.set('X@' + tA, tA);
+  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('X@' + tA)) SEEN.set('X@' + tA, TG);
   let k = backOut(clamp(a / 0.3, 0, 1)), al = 1; if (tOut !== undefined && V > tOut) { al = 1 - clamp((V - tOut) / 0.2, 0, 1); if (al <= 0) return; }
   ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.scale(k * s, k * s); ctx.rotate(0.05);
   for (const r of [Math.PI / 4, -Math.PI / 4]) { ctx.save(); ctx.rotate(r); toon(RR(-60, -15, 120, 30, 12), '#e8413c', { lw: 6, sx: 3, sy: 4 }); ctx.restore(); }
   ctx.restore();
 }
 function iconCheck(x, y, s, tA, tOut) {
-  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('C@' + tA)) SEEN.set('C@' + tA, tA);
+  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('C@' + tA)) SEEN.set('C@' + tA, TG);
   let k = backOut(clamp(a / 0.3, 0, 1)), al = 1; if (tOut !== undefined && V > tOut) { al = 1 - clamp((V - tOut) / 0.2, 0, 1); if (al <= 0) return; }
   ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.scale(k * s, k * s);
   const p = () => { ctx.moveTo(-55, 0); ctx.lineTo(-15, 40); ctx.lineTo(60, -45); };
@@ -72,7 +73,7 @@ function iconCheck(x, y, s, tA, tOut) {
   ctx.restore();
 }
 function iconWarn(x, y, s, tA) {
-  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('W@' + tA)) SEEN.set('W@' + tA, tA);
+  const a = V - tA; if (a < 0) return; if (SEEN && !SEEN.has('W@' + tA)) SEEN.set('W@' + tA, TG);
   let k = backOut(clamp(a / 0.3, 0, 1)) * (1 + 0.06 * Math.sin(a * 12) * Math.exp(-a * 1.5));
   ctx.save(); ctx.translate(x, y); ctx.scale(k * s, k * s);
   toon(() => { ctx.moveTo(0, -70); ctx.lineTo(70, 55); ctx.lineTo(-70, 55); ctx.closePath(); }, '#ffcc2e', { lw: 7 });
@@ -208,7 +209,7 @@ function drawHall() {
   ctx.fillStyle = 'rgba(40,20,10,0.25)'; ctx.fillRect(x0, 0, x1 - x0, 14);
   line(x0, 0, x1, 0, 6);
   // decorations along the wall (every ~1500 at the gaps between stations)
-  for (let k = -1; k < 8; k++) {
+  for (let k = -3; k < 8; k++) {
     const bx = 750 + k * 1550; if (bx < x0 - 400 || bx > x1 + 400) continue;
     wallShelf(bx, -720, k);
   }
@@ -357,7 +358,7 @@ function st2() { // RGB lamps, at x=1500
   let col;
   if (V < 10.3) col = PICKC; else if (V < 11.6) col = mixc(PICKC, [18, 18, 26], ss(10.3, 10.7, V)); else col = pixColorAt();
   if (V > 11.6 && V < 11.75) col = [18, 18, 26];
-  if (V > 16.25 && V < 17.2) { const h = (V - 16.25) * 900; const k = ss(16.25, 16.4, V) * (1 - ss(16.95, 17.2, V)); const c2 = hsl(h % 360, 0.85, 0.55); col = mixc(col, c2, k); }
+  if (false) { const h = (V - 16.25) * 900; const k = ss(16.25, 16.4, V) * (1 - ss(16.95, 17.2, V)); const c2 = hsl(h % 360, 0.85, 0.55); col = mixc(col, c2, k); }
   ctx.fillStyle = rgb(col); ctx.fillRect(X - 160, -860, 320, 290);
   ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.moveTo(X - 160, -860); ctx.lineTo(X - 60, -860); ctx.lineTo(X - 160, -700); ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeRect(X - 160, -860, 320, 290);
@@ -380,8 +381,6 @@ function st2() { // RGB lamps, at x=1500
     txt(String(Math.round(sv)), lx, -50, 38, '#ffffff', { slw: 8 });
   }
   label('256 Stufen', X, -1060, 80, '#ffd23f', 13.84, { sub: 'von 0 bis 255', tOut: 15.35 });
-  label('256 × 256 × 256', X, -1110, 56, '#ffffff', 15.5, { tOut: 17.4 });
-  label('16.777.216 Farben', X, -1020, 66, '#ffd23f', 16.0, { tOut: 17.4 });
 }
 function hsl(h, s, l) { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2; let r, g, b; if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else[r, g, b] = [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
 function bitsOf(v) { return v.toString(2).padStart(8, '0').split('').map(Number); }
@@ -569,12 +568,12 @@ function st7() { // trick 2 at x=7900
 function st9() { // result at x=9500
   const X = 9500;
   label('Ergebnis', X, -650, 104, '#ffd23f', 50.58, { tOut: 51.55 });
-  const sh = ss(52.75, 53.35, V);
-  if (sh < 1) { ctx.save(); ctx.translate(X, 0); ctx.scale(1 - 0.65 * sh, 1 - 0.65 * sh); ctx.globalAlpha = 1 - ss(53.2, 53.35, V); crate(0, 0, 340, 300, '36 MB', '#7a3b12'); ctx.restore(); }
-  if (V > 53.2) { const k = backOut(clamp((V - 53.2) / 0.3, 0, 1)); ctx.save(); ctx.translate(X, 0); ctx.scale(k, k); cardBox(0, 0, 150, 120); txt('3 MB', 0, -55, 34, '#6b3d12', { stroke: false }); if (V > 57.72) { const sk = backOut(clamp((V - 57.72) / 0.15, 0, 1)); ctx.save(); ctx.translate(0, -55); ctx.rotate(-0.12); ctx.scale(sk, sk); ctx.lineWidth = 6; ctx.strokeStyle = '#d83a34'; ctx.strokeRect(-66, -30, 132, 60); txt('JPEG', 0, 2, 40, '#d83a34', { stroke: false }); ctx.restore(); } ctx.restore(); }
-  label('36 MB', X, -450, 96, '#ff6b5b', 51.64, { tOut: 53.15 });
-  label('3 MB', X, -330, 104, '#5ed37a', 53.21, { tOut: 57.0 });
-  label('÷ 12', X, -520, 120, '#ffd23f', 53.84, { tOut: 55.2 });
+  const sh = ss(51.85, 52.35, V);
+  if (sh < 1) { ctx.save(); ctx.translate(X, 0); ctx.scale(1 - 0.65 * sh, 1 - 0.65 * sh); ctx.globalAlpha = 1 - ss(52.25, 52.4, V); crate(0, 0, 340, 300, '36 MB', '#7a3b12'); ctx.restore(); }
+  if (V > 52.25) { const k = backOut(clamp((V - 52.25) / 0.3, 0, 1)); ctx.save(); ctx.translate(X, 0); ctx.scale(k, k); cardBox(0, 0, 150, 120); txt('3 MB', 0, -55, 34, '#6b3d12', { stroke: false }); if (V > 57.72) { const sk = backOut(clamp((V - 57.72) / 0.15, 0, 1)); ctx.save(); ctx.translate(0, -55); ctx.rotate(-0.12); ctx.scale(sk, sk); ctx.lineWidth = 6; ctx.strokeStyle = '#d83a34'; ctx.strokeRect(-66, -30, 132, 60); txt('JPEG', 0, 2, 40, '#d83a34', { stroke: false }); ctx.restore(); } ctx.restore(); }
+  label('36 MB', X, -450, 96, '#ff6b5b', 50.9, { tOut: 51.95 });
+  label('3 MB', X, -330, 104, '#5ed37a', 52.3, { tOut: 55.3 });
+  label('÷ 12', X, -520, 120, '#ffd23f', 53.0, { tOut: 55.2 });
   // frames on the wall
   for (const [side, nm] of [[-1, 'Original'], [1, 'JPEG']]) {
     const fx = X + side * 190, fy = -1000;
@@ -637,9 +636,9 @@ function drawWorld() {
   // motion streak blur feel during pans: slight horizontal smear overlay
 }
 function drawCaption() {
-  let cur = null; for (const c of CAPS) if (V >= c[1] - 0.02) cur = c; else break;
-  if (!cur) return; if (V > 61.6) return;
-  const a = V - cur[1]; const k = 0.86 + 0.14 * backOut(clamp(a / 0.12, 0, 1));
+  let cur = null; for (const c of CAPS) if (VN >= c[1] - 0.02) cur = c; else break;
+  if (!cur) return; if (VN > VEND + 0.5) return;
+  const a = VN - cur[1]; const k = 0.86 + 0.14 * backOut(clamp(a / 0.12, 0, 1));
   ctx.save(); ctx.translate(W / 2, 1300); ctx.scale(k, k);
   ctx.font = `800 84px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
@@ -647,15 +646,100 @@ function drawCaption() {
   ctx.shadowColor = 'transparent'; ctx.fillStyle = '#ffffff'; ctx.fillText(cur[0], 0, 0);
   ctx.restore();
 }
+function hookShake() {
+  let sx = 0, sy = 0;
+  for (const [ti, A] of [[1.5, 26], [4.7, 44]]) { const a = VN - ti; if (a > 0 && a < 0.7) { const e = A * Math.exp(-a * 8); sx += e * Math.sin(a * 83); sy += e * Math.cos(a * 71); } }
+  return [sx, sy];
+}
+function puff(x, y, t0, n, R0) {
+  const a = VN - t0; if (a < 0 || a > 0.7) return;
+  for (let i = 0; i < n; i++) {
+    const an = Math.PI + (i / (n - 1)) * Math.PI, r = R0 + a * 260;
+    const px = x + Math.cos(an) * r * 1.3, py = y + Math.sin(an) * r * 0.35 - a * 40;
+    ctx.globalAlpha = 1 - a / 0.7; toon(CIR(px, py, 40 * (1 - a * 0.6) + 10), '#f4efe6', { lw: 4, sx: 3, sy: 4 }); ctx.globalAlpha = 1;
+  }
+}
+function renderHook() {
+  V = VN;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (VN < 0.95) {
+    const zoom = 1 + 0.6 * Math.pow(1 - ss(0, 0.45, VN), 2);
+    const shutter = Math.max(0, 1 - Math.abs(VN - 0.1) / 0.12), flash = VN > 0.1 ? Math.max(0, 0.95 - (VN - 0.1) * 4) : 0;
+    phoneScene(shutter, flash, zoom, null);
+    if (VN > 0.3) {
+      const a = eio(clamp((VN - 0.3) / 0.6, 0, 1));
+      const cw = lerp(420, 900, a), ch = cw * 4 / 3;
+      const cx = 540, cy = lerp(880, 760, a) - Math.sin(a * Math.PI) * 120;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(lerp(0, -0.18, a));
+      ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20;
+      toon(RR(-cw / 2 - 22, -ch / 2 - 22, cw + 44, ch + 44, 14), '#ffffff', { lw: 6 }); ctx.shadowColor = 'transparent';
+      ctx.drawImage(PHOTO, -cw / 2, -ch / 2, cw, ch); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeRect(-cw / 2, -ch / 2, cw, ch);
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.sin(a * Math.PI) * 0.85; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      for (let i = 0; i < 16; i++) { const an = i / 16 * Math.PI * 2 + 0.2; const r0 = 560 + ((VN * 1800 + i * 97) % 300); ctx.beginPath(); ctx.moveTo(540 + Math.cos(an) * r0, 900 + Math.sin(an) * r0); ctx.lineTo(540 + Math.cos(an) * (r0 + 170), 900 + Math.sin(an) * (r0 + 170)); ctx.stroke(); }
+      ctx.restore();
+    }
+    if (VN > 0.82) { ctx.fillStyle = `rgba(255,255,255,${ss(0.82, 0.95, VN)})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+  const X = -2200;
+  const [shx, shy] = hookShake();
+  const push = ss(5.3, 6.7, VN);
+  const kick = VN > 1.5 ? 0.05 * Math.exp(-(VN - 1.5) * 6) : 0, kick2 = VN > 4.7 ? 0.07 * Math.exp(-(VN - 4.7) * 6) : 0;
+  const drift = ss(1.6, 3.4, VN) * 0.08;
+  CAM = { x: X + shx * 0.6, y: lerp(-200, -215, eio(push)) + shy * 0.6, z: lerp(1.95 + drift, 2.25, eio(push)) * (1 + kick + kick2) };
+  ctx.save(); ctx.setTransform(CAM.z, 0, 0, CAM.z, W / 2 - CAM.x * CAM.z, H / 2 - CAM.y * CAM.z);
+  drawHall();
+  if (VN < 1.5) {
+    const a = clamp((VN - 0.95) / 0.55, 0, 1), y = lerp(-950, -215, a * a);
+    ctx.save(); ctx.translate(X, y); ctx.rotate(lerp(-0.18, 0.06, a)); toon(RR(-170, -215, 340, 430, 10), '#ffffff', { lw: 6 }); ctx.drawImage(PHOTO, -150, -195, 300, 390); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeRect(-150, -195, 300, 390); ctx.restore();
+  }
+  const pDown1 = ss(3.45, 4.35, VN) * 0.55, pSlam = eio(clamp((VN - 4.5) / 0.2, 0, 1)), pUp = ss(5.0, 5.5, VN);
+  let pb = lerp(-1250, -300, pDown1);
+  if (VN > 4.5) pb = lerp(lerp(-1250, -300, 0.55), -120, pSlam);
+  if (VN > 5.0) pb = lerp(-120, -1400, pUp);
+  if (VN >= 1.5 && VN < 4.72) {
+    const b = VN - 1.5, bounce = Math.exp(-b * 7) * Math.sin(b * 22);
+    let h = 300 * (1 + 0.15 * bounce), w = 340 * (1 - 0.1 * bounce);
+    if (pb > -300) { h = -pb; w = 340 * (1 + 0.45 * (1 - h / 300)); }
+    crate(X, 0, w, h, h > 120 ? '36 MB' : '', '#7a3b12');
+  }
+  if (VN >= 4.72) { const b = VN - 4.72, k = backOut(clamp(b / 0.3, 0, 1)); ctx.save(); ctx.translate(X, 0); ctx.scale(k, k); cardBox(0, 0, 150, 120); txt('3 MB', 0, -55, 34, '#6b3d12', { stroke: false }); ctx.restore(); }
+  if (VN > 3.3 && VN < 5.6) {
+    toon(RR(X - 45, -1750, 90, pb - 70 + 1750, 6), '#9aa3b2', { lw: 6 });
+    toon(RR(X - 260, pb - 90, 520, 90, 10), '#4b5160', { lw: 6 });
+    ctx.save(); ctx.beginPath(); ctx.rect(X - 256, pb - 34, 512, 30); ctx.clip(); ctx.fillStyle = '#ffcc2e'; ctx.fillRect(X - 256, pb - 34, 512, 30);
+    ctx.fillStyle = INK; for (let i = -12; i < 14; i++) { ctx.beginPath(); ctx.moveTo(X + i * 44, pb - 34); ctx.lineTo(X + i * 44 + 22, pb - 34); ctx.lineTo(X + i * 44 - 8, pb - 4); ctx.lineTo(X + i * 44 - 30, pb - 4); ctx.fill(); }
+    ctx.restore(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeRect(X - 256, pb - 34, 512, 30);
+    txt('PRESSE', X, pb - 62, 34, '#ffffff', { slw: 7 });
+  }
+  puff(X, -10, 1.5, 7, 150);
+  puff(X, -10, 4.72, 9, 190);
+  if (VN > 4.72 && VN < 5.5) for (let i = 0; i < 8; i++) { const a = VN - 4.72, an = -Math.PI * (0.1 + 0.8 * i / 7); sparkle(X + Math.cos(an) * (120 + a * 420), -60 + Math.sin(an) * (60 + a * 300), 1 - a / 0.8, a * 5 + i); }
+  if (VN > 5.3) { const R = rng(5); for (let i = 0; i < 26; i++) { const a = VN - 5.3 - i * 0.02, an = -Math.PI * R(), sp = 300 + R() * 500; if (a < 0 || a > 1.6) continue; const x = X + Math.cos(an) * sp * a * 1.2, y = -80 + Math.sin(an) * sp * a * 1.6 + 400 * a * a; toon(RR(x - 12, y - 12, 24, 24, 4), ['#ff6b5b', '#5ed37a', '#5b9cff'][i % 3], { lw: 3, sx: 1, sy: 2 }); } }
+  label('36 MB', X, -540, 120, '#ff5a4e', 1.55, { tOut: 3.35, sub: '36.000.000 Bytes' });
+  label('3 MB', X, -430, 160, '#5ed37a', 4.75, { tOut: 5.65 });
+  label('−33 MB ?', X, -400, 78, '#ff5a4e', 5.75, { rot: -0.08 });
+  for (const [dx, dy, t0, r] of [[-175, -560, 5.45, -0.3], [175, -540, 5.62, 0.25], [0, -615, 5.8, 0.05]]) label('?', X + dx, dy, 170, '#ffd23f', t0, { rot: r + 0.08 * Math.sin((VN - t0) * 9) });
+  ctx.restore();
+}
+
+function oldTime(vn) {
+  const A = ANCH; if (vn <= A[0][1]) return A[0][0] + (vn - A[0][1]);
+  for (let i = 0; i < A.length - 1; i++) if (vn <= A[i + 1][1]) return lerp(A[i][0], A[i + 1][0], (vn - A[i][1]) / (A[i + 1][1] - A[i][1]));
+  const L = A[A.length - 1]; return L[0] + (vn - L[1]);
+}
 function render(t) {
-  V = t - OFF;
+  TG = t; VN = t - OFF;
+  if (VN < HOOK_END - 0.12) { renderHook(); post(); return; }
+  V = oldTime(VN);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   // phases: intro phone (V<4.95), world, outro phone (V>59.0)
   const inEnd = V > 58.95;
   if (V < 4.95 || inEnd) {
     let zoom = 1, flash = 0, shutter = 0;
     if (!inEnd) {
-      zoom = 1 + Math.pow(ss(4.15, 4.95, V), 2.2) * 3.2;
+      zoom = 1 + Math.pow(ss(4.15, 4.95, V), 2.2) * 3.2 + 0.35 * Math.pow(1 - ss(HOOK_END - 0.12, HOOK_END + 0.35, VN), 2);
       shutter = Math.max(0, 1 - Math.abs(V - 0.72) / 0.18); flash = V > 0.72 ? Math.max(0, 0.9 - (V - 0.72) * 3) : 0;
     } else {
       zoom = 1 + Math.pow(1 - ss(58.95, 59.75, V), 2) * 2.6;
@@ -679,14 +763,19 @@ function render(t) {
     if (V < 5.3) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${1 - ss(4.95, 5.3, V)})`; ctx.fillRect(0, 0, W, H); }
     if (V > 58.6) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${ss(58.6, 58.95, V)})`; ctx.fillRect(0, 0, W, H); }
   }
+  if (VN < HOOK_END + 0.12) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - ss(HOOK_END - 0.12, HOOK_END + 0.12, VN))})`; ctx.fillRect(0, 0, W, H); }
+  post();
+}
+function post() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // paper grain + vignette
   ctx.globalAlpha = 0.055; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,30,0.28)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   drawCaption();
 }
-window.init = async (caps) => {
-  CAPS = caps;
+window.init = async (caps, tm) => {
+  CAPS = caps; HOOK_END = tm.hookEnd; VEND = tm.end; DUR = Math.ceil((tm.end + OFF + 2.2) * 30) / 30;
+  ANCH = tm.anch.filter(a => a[1] >= tm.hookEnd);
   await document.fonts.load(`900 40px ${FONT}`); await document.fonts.load(`800 40px ${FONT}`);
   prep(); prepBg(); prepPhoneBg();
   return { pick: PICKC, keep: KEEP, q: BLOCKQ.filter(x => x), vals: BLOCKVALS[0] };
@@ -694,9 +783,9 @@ window.init = async (caps) => {
 window.renderFrame = t => render(t);
 window.events = () => {
   SEEN = new Map();
-  for (let t = 0; t < DUR; t += 1 / 30) render(t);
+  for (let f = 0; f < Math.round(DUR * 30); f++) render(f / 30);
   const pops = [...SEEN.values()].map(v => v + OFF);
   SEEN = null;
-  return { pops, pans: PANS.map(v => v + OFF), off: OFF };
+  return { pops, pans: PANS, off: OFF, anch: ANCH, dur: DUR };
 };
 </script></body></html>

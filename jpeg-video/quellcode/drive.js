@@ -5,7 +5,7 @@ const D = __dirname;
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('console', m => console.log('[page]', m.text())); p.on('pageerror', e => console.log('[pageerror]', e.message));
   await p.goto('file://' + path.join(D, 'scene.html'));
-  const info = await p.evaluate(c => window.init(c), JSON.parse(fs.readFileSync(path.join(D, 'caps.json'))));
+  const info = await p.evaluate(([c, tm]) => window.init(c, tm), [ JSON.parse(fs.readFileSync(path.join(D, 'caps.json'))), JSON.parse(fs.readFileSync(path.join(D, 'timing.json')))]);
   console.log('init', JSON.stringify(info));
   if (mode === 'test') {
     fs.mkdirSync(path.join(D, 'test'), { recursive: true });

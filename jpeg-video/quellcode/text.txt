@@ -1,11 +1,12 @@
-Du machst ein Foto. Aber dein Handy kann gar keine Bilder speichern. Nur Zahlen.
-Also zerschneiden wir das Bild in winzige Quadrate: Pixel. Zwölf Millionen Stück.
-Jedes Pixel mischt seine Farbe aus drei Lämpchen: Rot, Grün, Blau. Jedes mit zweihundertsechsundfünfzig Stufen. Macht über sechzehn Millionen Farben.
-Aber der Speicher kennt nur Strom an oder aus. Also wird jede Zahl zu Nullen und Einsen.
-Pro Pixel vierundzwanzig Bits. Mal zwölf Millionen. Das sind sechsunddreißig Megabyte. Für ein einziges Foto.
-Dein Handy wäre nach ein paar tausend Bildern voll. Also wird getrickst.
-Trick eins: Dein Auge sieht Helligkeit viel schärfer als Farbe. Also speichern wir die Farbe nur für jedes vierte Pixel.
-Trick zwei: Wir teilen das Bild in Blöcke aus acht mal acht Pixeln. Ein blauer Himmel ist fast überall gleich. Statt vierundsechzig Zahlen reichen ein paar wenige.
-Details, die du eh nicht siehst, fliegen raus.
-Ergebnis: Aus sechsunddreißig Megabyte werden etwa drei. Zwölfmal kleiner. Und du siehst keinen Unterschied.
+Dieses Foto ist eigentlich sechsunddreißig Megabyte groß. Gespeichert werden aber nur drei. Wo ist der Rest hin?
+Dein Handy kann nämlich gar keine Bilder speichern. Nur Zahlen.
+Also wird das Foto in winzige Quadrate zerschnitten: Pixel. Zwölf Millionen Stück.
+Jedes Pixel mischt seine Farbe aus drei Lämpchen: Rot, Grün und Blau. Jedes mit zweihundertsechsundfünfzig Stufen.
+Aber Speicher kennt nur Strom an oder aus. Also wird jede Zahl zu Nullen und Einsen.
+Pro Pixel sind das vierundzwanzig Bits. Mal zwölf Millionen. Das sind sechsunddreißig Megabyte. Für ein einziges Foto.
+Nach ein paar tausend Bildern wäre dein Handy voll. Also wird getrickst.
+Trick eins: Dein Auge sieht Helligkeit viel schärfer als Farbe. Darum wird die Farbe nur für jedes vierte Pixel gespeichert.
+Trick zwei: Das Bild wird in Blöcke aus acht mal acht Pixeln geteilt. Ein blauer Himmel ist fast überall gleich. Statt vierundsechzig Zahlen reichen dann zwei.
+Und Details, die du eh nicht siehst, fliegen raus.
+Ergebnis: drei statt sechsunddreißig Megabyte. Und du siehst keinen Unterschied.
 Das ist Jay-Peg. Und es passiert jedes Mal, wenn du auf den Auslöser drückst.
